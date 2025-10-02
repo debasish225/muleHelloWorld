@@ -1,0 +1,30 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<types:mule xmlns:types="http://www.mulesoft.org/schema/mule/types">
+  <types:catalog>
+    <types:type name="abc" format="json">
+      <types:shape format="weave" example="examples/duplicatefile.json"><![CDATA[%dw 2.0
+
+type abc = Array<{|  Filename: String,   Filepath: String|}> {"example": "[{\\\"Filename\\\":\\\"xyz\\\",\\\"Filepath\\\":\\\"xyz\\\"}]"}
+
+]]></types:shape>
+    </types:type>
+  </types:catalog>
+  <types:enrichment select="#bc80a890-7d21-485c-8af5-a63c55dde1a9">
+    <types:processor-declaration>
+      <types:output-event>
+        <types:message>
+          <types:payload type="abc"/>
+        </types:message>
+      </types:output-event>
+    </types:processor-declaration>
+  </types:enrichment>
+  <types:enrichment select="#f34745a3-0188-4f71-9734-399b499bee04">
+    <types:processor-declaration>
+      <types:output-event>
+        <types:message>
+          <types:payload type="abc"/>
+        </types:message>
+      </types:output-event>
+    </types:processor-declaration>
+  </types:enrichment>
+</types:mule>

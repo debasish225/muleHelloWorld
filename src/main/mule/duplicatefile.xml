@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core" xmlns:file="http://www.mulesoft.org/schema/mule/file"
+	xmlns="http://www.mulesoft.org/schema/mule/core"
+	xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/file http://www.mulesoft.org/schema/mule/file/current/mule-file.xsd
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd">
+	<file:config name="File_Config" doc:name="File Config" doc:id="a72a3c4a-5f87-4405-836f-d0b978e8a5e0" />
+	<flow name="duplicatefileFlow" doc:id="c9ac3564-af79-4dfa-885d-e736366e3b46" initialState="stopped">
+		<scheduler doc:name="Scheduler" doc:id="b96c2184-cdca-4d49-8d69-587641f28d7c" >
+			<scheduling-strategy >
+				<fixed-frequency frequency="10" timeUnit="MINUTES"/>
+			</scheduling-strategy>
+		</scheduler>
+		<file:list doc:name="List" doc:id="277e829d-db17-490d-8ab1-6f5db8185da9" config-ref="File_Config" directoryPath="D:\movies\New folder"/>
+		<ee:transform doc:name="Transform Message" doc:id="bc80a890-7d21-485c-8af5-a63c55dde1a9" >
+			<ee:message >
+			</ee:message>
+			<ee:variables >
+				<ee:set-variable variableName="newFiles" ><![CDATA[%dw 2.0
+output application/java
+---
+payload map ( payload01 , indexOfPayload01 ) -> {
+	Filename: payload01.attributes.fileName,
+	Filepath: payload01.attributes.path
+}]]></ee:set-variable>
+			</ee:variables>
+		</ee:transform>
+		<file:list doc:name="List" doc:id="88e0e7bf-badd-476f-bc1a-8c594f5c86a0" config-ref="File_Config" directoryPath="D:\movies\New folder\old"/>
+		<ee:transform doc:name="Copy_of_Transform Message" doc:id="e0932976-77bd-450c-8144-c09c885d8a5d">
+			<ee:message>
+			</ee:message>
+			<ee:variables >
+				<ee:set-variable variableName="oldFiles" ><![CDATA[%dw 2.0
+output application/java
+---
+payload map ( payload01 , indexOfPayload01 ) -> {
+	Filename: payload01.attributes.fileName,
+	Filepath: payload01.attributes.path
+}]]></ee:set-variable>
+			</ee:variables>
+		</ee:transform>
+		<ee:transform doc:name="Transform Message" doc:id="f34745a3-0188-4f71-9734-399b499bee04" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+output application/java
+---
+vars.newFiles filter (vars.oldFiles.Filename contains $.Filename)]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+		<logger level="INFO" doc:name="Logger" doc:id="180ac76a-7a5d-40d5-a5a9-f2a9728df363" message="#[payload]"/>
+		<foreach doc:name="For Each" doc:id="da034801-dff9-4623-bdc6-3e28547e98c3" collection="#[payload]">
+			<file:move doc:name="Move" doc:id="6131ea5f-ac4c-4885-afd5-bebecdb5f2ba" sourcePath="#[payload.Filepath]" targetPath="D:\\movies\\New folder\\DuplicateFolder" renameTo="#[payload.Filename]"/>
+		</foreach>
+	</flow>
+	<flow name="duplicatefileFlow1" doc:id="920a9179-e555-4d4a-a1e4-897879087b8d" >
+		<scheduler doc:name="Scheduler" doc:id="59a91555-6c95-4784-a6b1-50bc0b4c281e" >
+			<scheduling-strategy >
+				<fixed-frequency />
+			</scheduling-strategy>
+		</scheduler>
+		<file:list doc:name="Copy_of_List" doc:id="2edd22da-acce-47ab-ae41-3ab17d0c00e7" config-ref="File_Config" directoryPath="D:\movies\New folder\old" />
+		<ee:transform doc:name="Copy_of_Copy_of_Transform Message" doc:id="4bc9cdb6-48b2-4f0e-83dd-e2f190363fda" >
+			<ee:message />
+			<ee:variables >
+				<ee:set-variable variableName="oldFiles" ><![CDATA[%dw 2.0
+output application/java
+---
+payload map ( payload01 , indexOfPayload01 ) -> {
+	Filename: payload01.attributes.fileName,
+	Filepath: payload01.attributes.path
+}]]></ee:set-variable>
+			</ee:variables>
+		</ee:transform>
+		<logger level="INFO" doc:name="Copy_of_Logger" doc:id="bcf24894-2604-4bb4-96ad-c5976eb34684" message="#[payload]" />
+	</flow>
+</mule>
